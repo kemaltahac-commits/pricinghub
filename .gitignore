@@ -6,3 +6,7 @@ __pycache__/
 data/*.db
 __pycache__/
 .venv/
+*.log
+*.html
+__pycache__/
+.env
