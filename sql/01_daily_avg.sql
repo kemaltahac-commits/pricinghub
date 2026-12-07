@@ -5,6 +5,5 @@ SELECT
     COUNT(*) AS kayit_sayisi
 FROM price_history ph
 JOIN products p ON p.id = ph.product_id
-WHERE ph.price IS NOT NULL AND ph.price > 0
-GROUP BY gun, p.name
+group by gun, p.name 
 ORDER BY gun DESC, p.name;
