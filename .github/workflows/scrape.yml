@@ -2,11 +2,11 @@ name: scrape
 
 on:
   schedule:
-    - cron: "0 3 * * *"      # 06:00 İstanbul (UTC+3)
-  workflow_dispatch:          # elle test için
+    - cron: "0 3 * * *"
+  workflow_dispatch:
 
 permissions:
-  contents: write             # DB'yi push edebilmek için
+  contents: write
 
 concurrency:
   group: scrape
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v4
@@ -25,19 +25,13 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Bağımlılıklar
+      - name: Bagimliliklar
         run: |
           pip install -r requirements.txt
           playwright install --with-deps chromium
 
       - name: Scrape
-        run: python -m src.scraper
-
-      - name: Metrikler
-        run: python -m src.metrics
-
-      - name: Rapor
-        run: python -m src.report
+        run: python -m scripts.scrape_all
 
       - name: DB'yi commit et
         run: |
