@@ -1,0 +1,48 @@
+name: scrape
+
+on:
+  schedule:
+    - cron: "0 3 * * *"      # 06:00 İstanbul (UTC+3)
+  workflow_dispatch:          # elle test için
+
+permissions:
+  contents: write             # DB'yi push edebilmek için
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Bağımlılıklar
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Scrape
+        run: python -m src.scraper
+
+      - name: Metrikler
+        run: python -m src.metrics
+
+      - name: Rapor
+        run: python -m src.report
+
+      - name: DB'yi commit et
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pricinghub.db
+          git diff --staged --quiet || git commit -m "data: $(date -u +%Y-%m-%d)"
+          git push
