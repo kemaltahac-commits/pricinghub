@@ -38,7 +38,7 @@ jobs:
       - name: DB kontrol
         run: |
           ls -lh data/
-          python -c "import sqlite3; c=sqlite3.connect('data/pricinghub.db'); print('kayit:', c.execute('select count(*) from price_history').fetchone())"
+          python -c "import sqlite3; c=sqlite3.connect('data/pricinghub.db'); print('kayit:', c.execute('select count(*) from price_history').fetchone()); print('son:', c.execute('select max(tarih) from price_history').fetchone())"
 
       - name: DB'yi commit et
         run: |
