@@ -31,12 +31,23 @@ jobs:
           playwright install --with-deps chromium
 
       - name: Scrape
+        env:
+          DATABASE_URL: sqlite:///data/pricinghub.db
         run: python -m scripts.scrape_all
+
+      - name: DB kontrol
+        run: |
+          ls -lh data/
+          python -c "import sqlite3; c=sqlite3.connect('data/pricinghub.db'); print('kayit:', c.execute('select count(*) from price_history').fetchone())"
 
       - name: DB'yi commit et
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/pricinghub.db
-          git diff --staged --quiet || git commit -m "data: $(date -u +%Y-%m-%d)"
-          git push
+          if git diff --staged --quiet; then
+            echo "UYARI: DB degismedi, commit atlandi"
+          else
+            git commit -m "data: $(date -u +%Y-%m-%d)"
+            git push
+          fi
