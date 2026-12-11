@@ -38,8 +38,17 @@ jobs:
       - name: DB kontrol
         run: |
           ls -lh data/
-          python -c "import sqlite3; c=sqlite3.connect('data/pricinghub.db'); print('kayit:', c.execute('select count(*) from price_history').fetchone()); print('son:', c.execute('select max(scraped_at) from price_history').fetchone())"
-
+          python -c "
+          import sqlite3, sys
+          c = sqlite3.connect('data/pricinghub.db')
+          n = c.execute('select count(*) from price_history').fetchone()[0]
+          son = c.execute('select max(scraped_at) from price_history').fetchone()[0]
+          print('kayit:', n)
+          print('son:', son)
+          if n < 57:
+              sys.exit('HATA: kayit sayisi azaldi')
+          "
+           
       - name: DB'yi commit et
         run: |
           git config user.name "github-actions[bot]"
