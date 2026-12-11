@@ -1,4 +1,4 @@
-name: scrape
+-name: scrape
 
 on:
   schedule:
@@ -38,16 +38,17 @@ jobs:
       - name: DB kontrol
         run: |
           ls -lh data/
-          python -c "import sqlite3; c=sqlite3.connect('data/pricinghub.db'); print('kayit:', c.execute('select count(*) from price_history').fetchone()); print('son:', c.execute('select max(tarih) from price_history').fetchone())"
+          python -c "import sqlite3; c=sqlite3.connect('data/pricinghub.db'); print('kayit:', c.execute('select count(*) from price_history').fetchone()); print('son:', c.execute('select max(scraped_at) from price_history').fetchone())"
 
       - name: DB'yi commit et
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/pricinghub.db
+          git add -f data/pricinghub.db
           if git diff --staged --quiet; then
             echo "UYARI: DB degismedi, commit atlandi"
           else
             git commit -m "data: $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
             git push
           fi
